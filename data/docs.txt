@@ -1,0 +1,89 @@
+RAG (Retrieval-Augmented Generation)
+RAG is a technique that combines information retrieval with language model generation. Instead of relying solely on model parameters, RAG systems fetch relevant documents first, then use those documents to generate more accurate and grounded responses. This approach significantly reduces hallucinations because the model has factual context to reference.
+
+The core RAG workflow follows three distinct steps: retrieval, augmentation, and generation. First, a user query is converted into a vector and used to find relevant documents from a knowledge base. Next, these documents are combined with the original query to form an augmented prompt. Finally, a language model generates an answer based on this augmented context.
+
+RAG systems are particularly valuable for handling domain-specific information that may not be well-represented in a model's training data. Organizations can build private knowledge bases containing proprietary data, customer documentation, research papers, or internal policies. The system then retrieves relevant portions on-demand, ensuring responses reflect current and accurate information.
+
+One key advantage of RAG is explainability through source attribution. When a model generates a response, RAG systems can show which documents contributed to that answer. This transparency helps users verify information and builds trust in the system's reasoning. It also makes it easier to update knowledge by modifying source documents rather than retraining the model.
+
+Scaling RAG systems requires careful optimization of both retrieval and generation components. Efficient retrieval depends on fast similarity search across large document collections, while generation quality depends on retrieving the most relevant context. The balance between speed and accuracy is crucial for real-world applications serving many users simultaneously.
+
+Embeddings
+Embeddings are numerical vector representations of text that capture semantic meaning in a multi-dimensional space. A word, sentence, or document is converted into a list of numbers (typically 384-1536 dimensions) such that semantically similar texts have similar vectors. This allows computers to reason about text similarity mathematically.
+
+The process of creating embeddings is called encoding or embedding generation. A neural network trained on large text corpora learns to map semantically related phrases close together in vector space. For example, "car" and "automobile" will have nearly identical embeddings, while "car" and "cloud" will be distant. This property enables semantic search without exact keyword matching.
+
+Different embedding models produce vectors of different dimensions and quality levels. OpenAI's text-embedding-3-small produces 1536-dimensional vectors suitable for most use cases, while text-embedding-3-large produces 3072 dimensions for higher quality at increased computational cost. Smaller models like SGPT produce 384 dimensions and work well for real-time applications with resource constraints.
+
+Embeddings enable similarity measurement between texts without manual annotation or keyword matching. By computing the cosine similarity between two vectors, we get a score between -1 and 1 indicating how semantically related those texts are. A similarity of 1.0 means identical meaning, 0 means unrelated, and -1 means opposite meanings. This mathematical foundation powers all vector database operations.
+
+The quality of embeddings directly impacts RAG system performance. High-quality embeddings ensure that retrieval finds truly relevant documents, while poor embeddings lead to irrelevant results. Different embedded models are optimized for different use cases: some excel at general knowledge, others specialize in specific domains like scientific papers or code. Choosing the right embedding model is crucial for RAG success.
+
+Vector Databases
+Vector databases are specialized systems designed to store, index, and search high-dimensional numerical vectors efficiently. Unlike traditional databases optimized for exact matches, vector databases excel at finding nearest neighbors in embedding space. They enable semantic search by computing similarity between query vectors and stored document vectors at scale.
+
+Modern vector databases support two main query types: metadata filtering and similarity search. Metadata filtering finds documents matching exact criteria (like publication date or category), while similarity search finds semantically related documents. Many advanced systems support hybrid queries combining both types, allowing precise, contextual retrieval from millions of documents.
+
+Popular vector databases include Elasticsearch (which added vector support), Pinecone (cloud-native), Weaviate (open-source), Milvus (scalable), and Supabase (PostgreSQL-based). Each has different tradeoffs between ease of use, scalability, cost, and feature richness. Choosing the right database depends on data volume, latency requirements, team expertise, and existing infrastructure.
+
+Indexing strategies determine how quickly vector databases can retrieve results. Dense Index structures like HNSW (Hierarchical Navigable Small World) enable fast approximate nearest neighbor search by building hierarchical graph structures. This approach trades perfect accuracy (finding the absolute nearest neighbors) for speed, which is acceptable since the top-k results are usually what matter in practice.
+
+Vector databases typically handle vector dimensions from 384 to 3072, though some support higher dimensions. Higher dimensions capture more semantic detail but increase memory usage, latency, and storage requirements. Organizations must balance semantic precision against computational efficiency when deciding on embedding model size and database scale.
+
+Hallucinations in LLMs
+Hallucinations occur when language models generate plausible-sounding but factually incorrect information. Models are trained to predict likely next tokens, not to verify truth. Without external knowledge, LLMs may confidently assert false facts, cite non-existent sources, or make logical errors. This is especially problematic in domains where accuracy is critical like healthcare or legal advice.
+
+The root cause of hallucinations is that language models lack true understanding of the world. They operate purely on statistical patterns in training data. When a model encounters an unfamiliar topic or outdated question, it may hallucinate rather than admit uncertainty. The model has no built-in mechanism to distinguish between information it was trained on versus plausible-sounding fiction.
+
+RAG systems mitigate hallucinations by grounding model responses in retrieved documents. When a model generates an answer based on verified source material, the likelihood of hallucination drops dramatically. The model can only incorporate information present in retrieved documents, creating a bounded knowledge space. This transforms language models from pure generative systems into retrieval-based question answerers.
+
+Common hallucination types include factual errors (wrong dates, statistics, names), logical inconsistencies (contradicting earlier statements), and attribution errors (citing sources that don't exist or don't support claims). Some models hallucinate more than others; larger models sometimes hallucinate less frequently, but size alone doesn't guarantee accuracy. Prompt engineering and retrieval-augmentation are more reliable solutions.
+
+Even with RAG, hallucinations can occur if retrieved documents are irrelevant or if the model misinterprets them. Quality control requires validating that retrieved documents actually support generated claims. Some advanced systems use "faithfulness checking" to automatically verify whether generated text can be supported by source documents, flagging potential hallucinations before returning answers to users.
+
+Chunking Strategies
+Chunking is the process of breaking long documents into smaller, overlapping segments for embedding and indexing. Most documents are too long to embed as single units, and large chunks dilute semantic coherence. Effective chunking maintains semantic self-containment: each chunk should be understandable and meaningful without context from other chunks.
+
+Naive chunking by fixed token count (e.g., 256 tokens per chunk) often breaks at meaningless boundaries like mid-sentence. Better approaches chunk at semantic boundaries like paragraph breaks, section headers, or sentence endings. Recursive chunking respects document hierarchy: first splitting by sections, then paragraphs, then sentences. This preserves structural context and improves semantic coherence.
+
+Overlap between chunks is crucial for retrieval quality. If documents are split without overlap, queries might span a chunk boundary and miss relevant information. Using 50-256 tokens of overlap ensures query terms appear complete within at least one chunk. For example, a chunk about "machine learning applications" overlapsed with one about "natural language processing" helps retrieve documents discussing both topics.
+
+Different content types require different chunking strategies. Scientific papers benefit from chunking by sections (abstract, introduction, results). Legal documents might chunk by clauses or subsections. Source code chunks by function definitions. Customer support tickets chunk by problem and solution pairs. Effective chunking requires understanding content structure and how users will query it.
+
+Chunk size balances several concerns: semantic coherence, retrieval precision, and storage efficiency. Chunks that are too small (100 tokens) increase storage and dilute context. Chunks that are too large (2000+ tokens) reduce precision and may fail to fit in LLM context windows. Most systems use 256-512 token chunks as a reasonable default, adjustable based on specific domain requirements.
+
+Prompt Engineering
+Prompt engineering is the art and science of crafting queries and instructions that elicit desired responses from language models. The same model can produce vastly different outputs based on slight wording changes in prompts. Effective prompt engineering makes the difference between useless and exceptional model behavior, often yielding better results than retraining or fine-tuning.
+
+The basic structure of effective prompts includes context, instruction, and format. Context tells the model background information and role (e.g., "You are a helpful customer support agent"). Instruction specifies the task clearly (e.g., "Answer the following question based only on provided documents"). Format indicates desired output structure (e.g., "Use bullet points, keep response under 100 words"). Well-structured prompts reduce ambiguity and hallucinations.
+
+Few-shot prompting provides examples of desired outputs alongside instructions. Instead of just asking "Classify this sentiment," you show 2-3 examples of text classified as positive, negative, and neutral. Models learn from examples more effectively than from descriptions alone. Even one example can dramatically improve task performance and consistency.
+
+In RAG systems, prompts must explicitly reference retrieved documents to prevent hallucinations. Instead of "Answer this question," use "Answer this question using only the following documents. If the answer is not in the documents, say 'The documents don't contain this information.'" Clear instructions about using retrieved context make models more reliable and grounded in facts.
+
+Chain-of-thought prompting dramatically improves reasoning by asking models to explain their thinking before answering. Instead of asking for a final answer directly, request intermediate reasoning steps: "Walk through the logic step by step, then provide your final answer." This approach particularly improves performance on complex questions in RAG systems where reasoning across multiple retrieved documents is necessary.
+
+Hybrid Search
+Hybrid search combines multiple retrieval signals to improve result quality beyond what any single method can achieve. The most common hybrid approach combines semantic vector similarity (kNN search) with keyword-based full-text search (BM25). Each method captures different aspects of relevance, and combining them provides more robust retrieval for diverse query types.
+
+Vector similarity search excels at semantic understanding: queries about "cars" find documents about "automobiles" even without exact keyword overlap. However, it can miss documents with specific terminology that models haven't encountered. Keyword search (BM25) perfectly matches exact terms and technical vocabulary but lacks semantic understanding. Neither method alone handles all queries optimally.
+
+Hybrid search typically combines scores using a weighted formula: hybrid_score = (vector_score × weight_v) + (keyword_score × weight_k). Common defaults are 70% vector and 30% keyword weighting, giving semantic relevance slightly more importance while ensuring keyword precision isn't overlooked. The optimal weights vary by use case and require experimentation with real queries.
+
+Implementation requires normalizing scores from both signals to comparable ranges (typically 0-1) before combining. Raw vector similarity scores and BM25 scores have different distributions and magnitudes. Normalization ensures that combining them produces meaningful hybrid scores. Without normalization, one signal could dominate the other regardless of quality.
+
+Hybrid search is particularly valuable for production systems where recall and precision both matter. It reduces false negatives (missing relevant documents via pure keyword search) and false positives (including irrelevant semantic matches). For domain-specific applications like technical support or legal research, hybrid search significantly outperforms single-method approaches, making it the standard practice in modern RAG systems.
+
+Elasticsearch Vector Search
+Elasticsearch added vector search capabilities through its dense_vector field type, enabling semantic search without external specialized databases. Dense vectors are stored natively and indexed using Hierarchical Navigable Small World (HNSW) algorithm, providing fast approximate nearest neighbor search alongside traditional full-text search on the same documents.
+
+The Elasticsearch Query DSL supports two main vector search approaches: kNN search and script_score queries. kNN search directly finds k nearest neighbors using the HNSW index, returning results ranked by cosine similarity. Script_score queries use custom scoring functions for more control. Most use cases prefer kNN for its simplicity and performance, while script_score enables advanced ranking logic.
+
+Elasticsearch's native dense_vector fields typically store 384-3072 dimensional embeddings. Vector similarity metrics supported include cosine (0-1 range), dot_product (any range), and L2 Euclidean distance. Cosine similarity is recommended for normalized embeddings from models like OpenAI's embeddings. The choice of similarity metric affects both numerical meaning and performance characteristics.
+
+Combining Elasticsearch's kNN search with traditional BM25 keyword matching creates powerful hybrid search within a single database. Queries can fetch results from both kNN and BM25 searches, normalize scores, and combine them. This eliminates the complexity of searching separate databases and ensures consistent ranking logic. Many RAG systems are built directly on Elasticsearch for this reason.
+
+Elasticsearch excels as a complete RAG platform because it handles both vector retrieval and metadata filtering efficiently. Documents can include fields for source URL, publication date, author, and category alongside their vector embeddings. Queries can filter by date range while searching semantically, finding recent documents about specific topics. This combination of semantic, keyword, and metadata search makes Elasticsearch valuable for sophisticated RAG applications.
+
+Claude Haiku 4.5 • 1x
